@@ -1,0 +1,139 @@
+/* SpeedyPackage zomerhuisstijl: het blauwe SP-logo, zonlicht en helder zeeblauw. */
+:root {
+    --ink: #1e2d3e;
+    --text: #33475e;
+    --muted: #546a80;
+    --teal: #3156a4;
+    --teal-dark: #233d79;
+    --teal-soft: #e8f1fd;
+    --navy: #1e2d3e;
+    --background: #f3f8fd;
+    --paper: #fff;
+    --line: #d7e3ef;
+    --summer-sun: #f9cc58;
+    --summer-sky: #dff3fa;
+    --summer-sea: #147d94;
+    --shadow: 0 12px 32px rgb(34 64 110 / .08);
+}
+body {font-size: 1rem}
+label {font-size: .9rem}
+.badge {font-size: .875rem}
+input, textarea, select {border-color: #c9d8e6}
+input:focus, textarea:focus, select:focus {box-shadow: 0 0 0 3px #3156a425}
+a:focus-visible, button:focus-visible, summary:focus-visible {outline-color: #b67a00}
+.button.primary {background: var(--teal);color:white}
+.button.primary:hover {background: var(--teal-dark)}
+.button.secondary {border-color: #bfd0e4}
+.button.secondary:hover {background: #edf4fd}
+.button {min-height:44px;font-size:.95rem}
+.button.small {font-size:.875rem}
+.brand-symbol {width:64px;height:49px;display:grid;place-items:center;background:#fff;border:1px solid #e0e8f1;padding:5px;border-radius:12px}
+.brand-symbol img {width:100%;height:100%;object-fit:contain;display:block}
+.brand {gap:10px;font-size:1.04rem}
+.brand-accent {color:#354f9e}
+.brand small {font-size:.57rem;letter-spacing:.13em}
+.sidebar .brand {margin-left:0;margin-bottom:32px}
+.sidebar .brand-symbol {background:white;border-color:white}
+.sidebar .brand-accent {color:#a7d7ff}
+.sidebar .brand small,.sidebar-label {color:#b4cbe0}
+.sidebar-nav a {color:#e4edf7;font-size:.94rem}
+.sidebar-nav a:hover,.sidebar-nav a.active {background:#334b67}
+.sidebar-nav a.active {box-shadow:inset 4px 0 var(--summer-sun)}
+.nav-icon {color:#b9daef}
+.sidebar-bottom {border-color:#3e526a}
+.sidebar-bottom a,.sign-out {color:#e0eaf7}
+.sidebar-bottom .secure-label {color:#c3eddb}
+.secure-dot {background:#1b9b76}
+.guest-body {background:linear-gradient(180deg,#edf9ff 0,#fff 650px)}
+.public-header {background:#fff}
+.hero {padding-top:64px;padding-bottom:58px;min-height:530px;position:relative}
+.hero-copy {position:relative;z-index:1}
+.hero-copy h1 em {color:#3156a4}
+.summer-kicker {background:#fff0c7;color:#755000;border-radius:999px;padding:8px 13px;letter-spacing:.08em;font-size:.77rem}
+.summer-kicker svg {width:18px;height:18px;flex-shrink:0}
+.hero-trust {color:#465f78;font-size:.85rem}
+.hero-visual {border-color:#d6e5f3;box-shadow:0 20px 55px #22466c18;isolation:isolate}
+.hero-visual::after {background:#fae3aa;z-index:-1;inset:auto 0 -12px 20px;height:90%}
+.hero-visual .mock-map {background:linear-gradient(143deg,#dff4ff,#fff1ce)}
+.map-grid {background-image:linear-gradient(90deg,#c7dfed 1px,transparent 1px),linear-gradient(#c7dfed 1px,transparent 1px)}
+.mock-map>span {color:#29486b}
+.mock-map .route-main {stroke:#3156a4}
+.mock-map .route-light {stroke:#8fc9e3}
+.mock-top .mock-icon {background:var(--teal-soft)}
+.step-bubble.done {background:#3156a4}
+.step-bubble.current {background:#ffe5a0;color:#745000;box-shadow:0 0 0 4px #fff3cf}
+.step-line {background:#9dcbe6}
+.step-line.muted {background:#e5eff8}
+.mock-labels {font-size:.75rem}
+.mock-notice {background:#e8f6fa;color:#245a70}
+.feature {border-color:#dbe7f1;box-shadow:var(--shadow)}
+.feature:nth-child(2) .feature-icon {background:#dcf4f5;color:#146a7c}
+.feature:nth-child(3) .feature-icon {background:#fff1cb;color:#87620e}
+.features {padding-bottom:54px}
+.journey-overview {padding-bottom:65px}
+.journey-overview .journey-steps {grid-template-columns:repeat(3,minmax(0,1fr))}
+.journey-overview .journey-step {min-height:76px}
+.workspace-banner {background:linear-gradient(115deg,#3156a4,#16788b);position:relative;overflow:hidden}
+.workspace-banner .eyebrow {color:#fff2ba}
+.workspace-banner p {color:#e6f4ff}
+.metric {border-color:var(--line);box-shadow:0 4px 16px #2a487508}
+.metric-icon {background:#e8f1fd}
+.metric:nth-child(2) .metric-icon {background:#fff2ce;color:#8c6500}
+.metric:nth-child(3) .metric-icon {background:#dff5ee;color:#176b59}
+.avatar,.feature-icon {background:var(--teal-soft);color:var(--teal-dark)}
+.panel {box-shadow:0 4px 16px #2a487506}
+.data-table th {background:#edf4fb;color:#425b74;font-size:.8rem}
+.data-table td {border-color:#e3edf5;font-size:.92rem}
+.data-table tbody tr:hover {background:#f6faff}
+.badge.blue {background:#e5efff;color:#274d94}
+.badge.teal {background:#def4eb;color:#176348}
+.badge.amber {background:#fff1ca;color:#79510b}
+.badge.neutral {background:#e9eef4;color:#42566c}
+.badge.billing {background:#fff1ca;color:#725000}
+.status-stack {display:flex;align-items:flex-start;flex-direction:column;gap:6px}
+.timeline li:not(:last-child):before {background:#d5e5f5}
+.timeline-dot {background:#edf4ff;border-color:#c3d6ef;color:#3156a4}
+.timeline .timeline-details,.address-grid article,.package-specs>div,.sorting-counts span {background:#f3f8fd}
+.region-card {background:#e4f2fb}
+.offline-region-box,.empty-state,.camera-box {background:#f0f7fd;border-color:#d8e4ef}
+.billing-state {background:#f1f5fa}
+.billing-state.ready {background:#fff6dd;border-color:#edd28a}
+.journey-panel {padding:23px}
+.journey-panel .panel-heading {align-items:center}
+.journey-steps {list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 0}
+.journey-step {display:flex;align-items:flex-start;gap:10px;min-width:0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.journey-number {display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#eef3f8;color:#52677d;font-weight:800;flex-shrink:0}
+.journey-label {min-width:0}
+.journey-label strong {display:block;font-size:.94rem;line-height:1.4;color:var(--ink)}
+.journey-label small {margin-top:4px;font-size:.79rem}
+.journey-step.is-done {border-color:#badbcd;background:#f2fbf6}
+.is-done .journey-number {background:#d2eee0;color:#175d43}
+.journey-step.is-current {border:2px solid #3156a4;padding:12px;background:#eef5ff}
+.is-current .journey-number {background:#3156a4;color:white}
+.is-current .journey-label small {color:#244981;font-weight:700}
+.journey-extra {margin-top:19px;border-top:1px solid var(--line);padding-top:15px}
+.journey-extra summary {cursor:pointer;font-weight:700;color:var(--teal-dark)}
+.journey-extra-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}
+.extra-step {display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#f6f9fc;padding:9px 10px;border-radius:8px;font-size:.875rem}
+.extra-step.active {border:1px solid #e5c365;background:#fff7e2}
+.centre-label {margin:0 0 10px;display:grid;gap:4px}
+.centre-label strong {color:var(--ink)}
+.scan-active {margin-bottom:20px}
+.scan-active .status-stack {flex-direction:row;flex-wrap:wrap}
+.action-list .button {white-space:normal;text-align:left;justify-content:flex-start}
+@media(min-width:1200px) {.journey-steps {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px) {.journey-overview .journey-steps {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px) {
+    .brand-symbol {width:49px;height:40px;padding:3px}
+    .public-header-inner {align-items:center}
+    .brand {font-size:1rem}
+    .hero {min-height:0;padding-top:34px;padding-bottom:34px}
+    .hero-visual::after {inset:auto 0 -5px 12px;height:90%;transform:none}
+    .journey-panel {padding:16px}
+    .journey-steps,.journey-overview .journey-steps,.journey-extra-grid {grid-template-columns:1fr}
+    .journey-step {padding:11px;min-height:0}
+    .journey-step.is-current {padding:10px}
+    .journey-overview {padding-bottom:36px}
+    .badge {font-size:.83rem}
+    .button {font-size:.9rem}
+}
