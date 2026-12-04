@@ -22,6 +22,46 @@
     <div class="button-row"><a class="button secondary" href="{{ route('shipments.index') }}">Terug</a>@can('scan', $shipment)<a class="button primary" href="{{ route('shipments.label', $shipment) }}">Verzendlabel (PDF)</a>@endcan</div>
 </div>
 
+<section class="panel">
+    <div class="panel-heading">
+        <div><h2>Volgende handeling</h2><p>Bekijk wie aan de beurt is en welke stappen jij daadwerkelijk kunt uitvoeren.</p></div>
+        @if($operations)<span class="badge teal">{{ count($operations) }} mogelijk</span>@endif
+    </div>
+    <x-package-progress :pakket="$shipment" :stappen="$volgendeStappen" :acties="$operations" :toon-uitleg="true" :toon-volledige-route="false" />
+    @can('scan', $shipment)
+        @if($operations)
+            @php
+                $normaal = array_filter($operations, fn ($code) => !\App\Enums\PakketStatus::from($code)->isAfwijking(), ARRAY_FILTER_USE_KEY);
+                $afwijkingen = array_filter($operations, fn ($code) => \App\Enums\PakketStatus::from($code)->isAfwijking(), ARRAY_FILTER_USE_KEY);
+            @endphp
+            @if($normaal)
+                <div class="action-list">
+                    @foreach($normaal as $code => $label)
+                        <a href="{{ route('scans.index', ['code' => $shipment->tracking_code, 'operation' => $code]) }}" class="button primary">{{ $label }}</a>
+                    @endforeach
+                </div>
+            @endif
+            @if($afwijkingen)
+                @if(!$normaal && !$shipment->transportStatus()?->isAfwijking())
+                    <p class="muted-text">Je kunt nu geen normale vervolgstap registreren. Bij een daadwerkelijk probleem kun je wel een melding maken.</p>
+                @endif
+                <details class="journey-extra" @if(!$normaal && $shipment->transportStatus()?->isAfwijking()) open @endif>
+                    <summary>Probleem of uitzondering melden</summary>
+                    <div class="action-list">
+                        @foreach($afwijkingen as $code => $label)
+                            <a href="{{ route('scans.index', ['code' => $shipment->tracking_code, 'operation' => $code]) }}" class="button secondary">{{ $label }}</a>
+                        @endforeach
+                    </div>
+                </details>
+            @endif
+        @else
+            <p class="muted-text">Er is voor jouw rol en de huidige status geen volgende scanhandeling beschikbaar.</p>
+        @endif
+    @else
+        <p class="muted-text">Je kunt dit pakket volgen. Alleen de bevoegde uitvoerder kan een statuswijziging registreren.</p>
+    @endcan
+</section>
+
 <x-package-progress :pakket="$shipment" />
 
 <div class="detail-grid">
@@ -99,44 +139,17 @@
             @if($shipment->region_resolution === 'handmatig')<div class="notice info"><strong>Provincie handmatig bevestigd</strong><br>Controleer het adres en het sorteervak voordat het pakket wordt doorgestuurd.</div>
             @elseif($shipment->region_resolution === 'pdok')<span class="badge teal region-check-badge">Postcode gecontroleerd</span>@endif
             <dl class="simple-dl"><dt>Toegewezen chauffeur</dt><dd>{{ $shipment->courier?->name ?? 'Nog niet toegewezen' }}</dd></dl>
-            @can('assign', $shipment)<form action="{{ route('shipments.assign', $shipment) }}" method="POST" class="form-stack">
+            @can('assign', $shipment)<form id="chauffeur-toewijzen" action="{{ route('shipments.assign', $shipment) }}" method="POST" class="form-stack">
                 @csrf
+                @unless($shipment->heeftGeldigeChauffeur())
+                    <p class="notice info">Er is nog geen geldige chauffeurstoewijzing. Kies een actieve chauffeur uit dit rayon. De bestaande pakketstatus blijft behouden.</p>
+                @endunless
                 <label>Chauffeur<select name="courier_id" required><option value="">Kies een chauffeur</option>@foreach($couriers as $courier)<option value="{{ $courier->id }}" @selected($shipment->courier_id === $courier->id)>{{ $courier->name }}</option>@endforeach</select></label>
                 @if($couriers->isEmpty())<small>Er is nog geen actieve, geverifieerde chauffeur in dit rayon.</small>@endif
                 <button class="button secondary full" @disabled($couriers->isEmpty())>Chauffeur toewijzen</button>
             </form>@endcan
         </section>
         @if($qr)<section class="panel qr-panel"><h2>Unieke QR-code</h2><div class="qr-box"><img src="{{ $qr }}" alt="QR-code voor pakket {{ $shipment->tracking_code }}" width="190" height="190"></div><code class="tracking-code">{{ $shipment->tracking_code }}</code><p class="muted-text">Werkt de QR-code niet? Gebruik de Track &amp; Trace-code.</p><a class="button secondary full" href="{{ route('shipments.label', $shipment) }}">Label downloaden</a></section>@endif
-        @can('scan', $shipment)
-            <section class="panel"><h2>Volgende handeling</h2>
-                @if(count($operations))
-                    <p>Alleen de voor jouw rol en dit pakket toegestane vervolgstappen.</p>
-                    @php
-                        $normaal = array_filter($operations, fn ($code) => !\App\Enums\PakketStatus::from($code)->isAfwijking(), ARRAY_FILTER_USE_KEY);
-                        $afwijkingen = array_filter($operations, fn ($code) => \App\Enums\PakketStatus::from($code)->isAfwijking(), ARRAY_FILTER_USE_KEY);
-                    @endphp
-                    @if($normaal)
-                        <div class="action-list">
-                            @foreach($normaal as $code => $label)
-                                <a href="{{ route('scans.index', ['code' => $shipment->tracking_code, 'operation' => $code]) }}" class="button primary">{{ $label }}</a>
-                            @endforeach
-                        </div>
-                    @endif
-                    @if($afwijkingen)
-                        <details class="journey-extra" @if(!$normaal) open @endif>
-                            <summary>Probleem of uitzondering melden</summary>
-                            <div class="action-list">
-                                @foreach($afwijkingen as $code => $label)
-                                    <a href="{{ route('scans.index', ['code' => $shipment->tracking_code, 'operation' => $code]) }}" class="button secondary">{{ $label }}</a>
-                                @endforeach
-                            </div>
-                        </details>
-                    @endif
-                @else
-                    <p class="muted-text">Er is voor jouw rol en de huidige status geen volgende scanhandeling beschikbaar.</p>
-                @endif
-            </section>
-        @endcan
     </div>
 </div>
 @endsection

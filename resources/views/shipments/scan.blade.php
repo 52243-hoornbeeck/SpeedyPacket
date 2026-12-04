@@ -71,6 +71,7 @@
             <span class="badge {{ $shipment->signature_required ? 'amber' : 'neutral' }}">Handtekening nodig: {{ $shipment->handtekeningLabel() }}</span>
         </div>
         <p class="muted-text">De code ligt vast. Kies een ander pakket als je een andere code wilt scannen.</p>
+        <x-package-progress :pakket="$shipment" :stappen="$volgendeStappen" :acties="$operations" :toon-uitleg="true" :toon-volledige-route="false" />
         <div class="button-row">
             <a class="button secondary small" href="{{ route('shipments.show', $shipment) }}">Pakketdetails</a>
             @if($scanMethod === 'handmatig')<a class="button secondary small" href="{{ route('scans.index', ['operation' => $chosenOperation]) }}">QR-code lezen</a>@endif

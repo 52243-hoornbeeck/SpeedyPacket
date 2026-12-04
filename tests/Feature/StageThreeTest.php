@@ -337,6 +337,13 @@ class StageThreeTest extends TestCase
             ['onderweg_ontvanger', $courier], ['afgeleverd', $courier],
         ];
         foreach ($stappen as [$handeling, $actor]) {
+            $pakket->refresh();
+            $beschikbaar = $workflow->available($actor, $pakket);
+            $this->assertArrayHasKey($handeling, $beschikbaar);
+            $this->assertStatusMenu(
+                $this->loginAs($actor)->get(route('scans.index', ['code' => $pakket->tracking_code, 'operation' => $handeling]))->assertOk(),
+                array_keys($beschikbaar),
+            );
             $resultaat = $workflow->record($actor, $pakket->tracking_code, $handeling, 'handmatig', 'Testlocatie', null);
             $this->assertFalse($resultaat['duplicate']);
         }
@@ -454,7 +461,19 @@ public function testPakketfiltersWerkenBinnenDeEigenRechtenEnHuidigeStatus(): vo
             ->assertOk()->assertSee($mine->tracking_code)->assertDontSee($waiting->tracking_code);
         $page = $this->get(route('shipments.index', ['richting' => 'verzonden', 'status' => 'klaar_voor_ophalen']))
             ->assertOk()->assertSee($mine->tracking_code)->assertDontSee($waiting->tracking_code)
-            ->assertDontSee($received->tracking_code)->assertDontSee('value="wordt_ingepakt"', false);
+            ->assertDontSee($received->tracking_code);
+        $document = new \DOMDocument;
+        $previousLibxml = libxml_use_internal_errors(true);
+        try {
+            $document->loadHTML('<?xml encoding="UTF-8">'.$page->getContent(), LIBXML_NONET);
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previousLibxml);
+        }
+        $xpath = new \DOMXPath($document);
+        $this->assertSame(0, $xpath->query('//select[@name="status"]//option[@value="wordt_ingepakt"]')->length);
+        $this->assertSame(1, $xpath->query('//select[@name="handeling"]//option[@value="wordt_ingepakt"]')->length);
+        $this->assertSame(0, $xpath->query('//select[@name="handeling"]//option[@value="afgeleverd"]')->length);
         $this->get(route('shipments.index', ['status' => 'wordt_ingepakt']))
             ->assertOk()->assertSee('Geen pakketten gevonden')->assertDontSee($mine->tracking_code)->assertDontSee($hidden->tracking_code);
         $this->get(route('shipments.index', ['richting' => 'ontvangen']))
@@ -509,6 +528,115 @@ public function testPakketfiltersWerkenBinnenDeEigenRechtenEnHuidigeStatus(): vo
             $this->assertStatusMenu($page, []);
             $this->post(route('scans.select'), ['code' => $pakket->tracking_code, 'method' => 'handmatig'])->assertSessionHasErrors('code');
         }
+    }
+
+
+public function testRolvervolgEnFilterAfleverenWerkenOokBijEenOudPakketZonderChauffeur(): void
+    {
+        $sender = $this->account();
+        $recipient = $this->account();
+        $depot = $this->account('distributie');
+        $courier = $this->account('koerier');
+        $newCourier = $this->account('koerier');
+        $wrongRegion = $this->account('koerier', region: 'GE');
+        $pakket = $this->parcel($sender, $recipient, $courier);
+        $workflow = app(ShipmentWorkflow::class);
+
+        foreach ([['wordt_ingepakt', $sender], ['klaar_voor_ophalen', $sender], ['opgehaald', $courier]] as [$handeling, $actor]) {
+            $workflow->record($actor, $pakket->tracking_code, $handeling, 'handmatig', 'Testlocatie', null);
+        }
+
+        // De chauffeur heeft opgehaald; binnenkomst is nu een distributietaak.
+        $this->loginAs($courier);
+        $page = $this->get(route('scans.index', ['code' => $pakket->tracking_code]))
+            ->assertOk()->assertSee('Aangekomen bij distributiecentrum')->assertSee('Uitvoerder: Distributiemedewerker');
+        $this->assertStatusMenu($page, ['beschadigd', 'niet_leverbaar']);
+        $this->get(route('shipments.index', ['handeling' => 'afgeleverd']))
+            ->assertOk()->assertSee('Onderweg naar ontvanger')->assertSee('Geen pakketten gevonden')->assertDontSee($pakket->tracking_code);
+        $this->loginAs($depot);
+        $page = $this->get(route('scans.index', ['code' => $pakket->tracking_code]))->assertOk();
+        $this->assertStatusMenu($page, ['binnengekomen', 'beschadigd', 'niet_leverbaar']);
+
+        foreach ([
+            ['binnengekomen', $depot], ['gesorteerd', $depot], ['onderweg_provincie', $depot],
+            ['bij_provincie', $depot], ['klaar_voor_bezorging', $depot], ['met_koerier', $courier],
+        ] as [$handeling, $actor]) {
+            $workflow->record($actor, $pakket->tracking_code, $handeling, 'handmatig', 'Testlocatie', null);
+        }
+
+        // Simuleer uitsluitend een oud record waarvan de chauffeurstoewijzing
+        // ontbreekt. Alle daadwerkelijk geregistreerde gebeurtenissen blijven staan.
+        $pakket->refresh()->forceFill(['courier_id' => null])->save();
+        $historyCount = $pakket->scans()->count();
+        $this->loginAs($depot)->get(route('shipments.index', ['toewijzing' => 'ontbreekt', 'status' => 'met_koerier']))
+            ->assertOk()->assertSee($pakket->tracking_code);
+        $this->get(route('shipments.show', $pakket))
+            ->assertOk()->assertSee('Er moet eerst een actieve chauffeur')->assertSee('id="chauffeur-toewijzen"', false);
+        $this->post(route('shipments.assign', $pakket), ['courier_id' => $wrongRegion->id])
+            ->assertSessionHasErrors('courier_id');
+        $this->assertNull($pakket->refresh()->courier_id);
+        $this->post(route('shipments.assign', $pakket), ['courier_id' => $newCourier->id])->assertRedirect();
+        $this->assertSame($newCourier->id, $pakket->refresh()->courier_id);
+        $this->assertSame('met_koerier', $pakket->latestScan->status_code);
+        $this->assertSame($historyCount, $pakket->scans()->count());
+        // Een correct toegewezen pakket na overdracht kan niet zomaar
+        // naar een andere chauffeur worden verplaatst.
+        $this->post(route('shipments.assign', $pakket), ['courier_id' => $courier->id])->assertForbidden();
+
+        $this->loginAs($newCourier)->get(route('shipments.index', ['handeling' => 'onderweg_ontvanger']))
+            ->assertOk()->assertSee($pakket->tracking_code);
+        $page = $this->get(route('scans.index', ['code' => $pakket->tracking_code]))->assertOk()
+            ->assertSee('Afleveren wordt als optie beschikbaar');
+        $this->assertStatusMenu($page, ['onderweg_ontvanger', 'beschadigd', 'niet_leverbaar']);
+
+        $scan = ['code' => $pakket->tracking_code, 'method' => 'handmatig', 'location' => 'Fictieve testlocatie'];
+        $this->post(route('scans.store'), $scan + ['operation' => 'afgeleverd'])->assertSessionHasErrors('operation');
+        $this->assertSame('met_koerier', $pakket->refresh()->latestScan->status_code);
+        $this->post(route('scans.store'), $scan + ['operation' => 'onderweg_ontvanger'])
+            ->assertRedirect(route('shipments.show', $pakket));
+        $page = $this->get(route('scans.index', ['code' => $pakket->tracking_code]))->assertOk();
+        $this->assertStatusMenu($page, ['afgeleverd', 'niet_thuis', 'beschadigd', 'niet_leverbaar']);
+        $this->get(route('shipments.show', $pakket))->assertOk()->assertSee('Nu beschikbaar voor jou')
+            ->assertSee('operation=afgeleverd', false);
+        $this->get(route('shipments.index', ['handeling' => 'afgeleverd']))->assertOk()->assertSee($pakket->tracking_code);
+
+        $this->loginAs($courier)->get(route('shipments.index', ['handeling' => 'afgeleverd']))
+            ->assertOk()->assertDontSee($pakket->tracking_code);
+        $this->loginAs($depot)->get(route('shipments.index', ['handeling' => 'afgeleverd']))
+            ->assertOk()->assertDontSee($pakket->tracking_code);
+        $this->loginAs($newCourier)->post(route('scans.store'), $scan + ['operation' => 'afgeleverd'])
+            ->assertRedirect(route('shipments.show', $pakket));
+        $this->assertTrue($pakket->refresh()->isDelivered());
+        $this->assertSame(PakketStatus::FACTUREERBAAR, $pakket->huidigeStatus());
+        $page = $this->get(route('scans.index', ['code' => $pakket->tracking_code]))->assertOk()->assertSee('Dit pakket is afgeleverd');
+        $this->assertStatusMenu($page, []);
+        $this->get(route('shipments.index', ['handeling' => 'afgeleverd']))->assertOk()->assertDontSee($pakket->tracking_code);
+        $this->loginAs($depot)->post(route('shipments.assign', $pakket), ['courier_id' => $courier->id])->assertForbidden();
+    }
+
+    public function testProbleemVervolgmenuEnHandelingfilterZijnRolgebonden(): void
+    {
+        $sender = $this->account();
+        $recipient = $this->account();
+        $depot = $this->account('distributie');
+        $courier = $this->account('koerier');
+        $pakket = $this->parcel($sender, $recipient, $courier);
+        $this->advance($pakket, $sender, $depot, $courier);
+        $workflow = app(ShipmentWorkflow::class);
+        $workflow->record($courier, $pakket->tracking_code, 'niet_thuis', 'handmatig', 'Testadres', 'Fictieve afwezigheid');
+
+        $page = $this->loginAs($courier)->get(route('scans.index', ['code' => $pakket->tracking_code]))->assertOk();
+        $this->assertStatusMenu($page, ['afgeleverd_buren', 'naar_verzamelpunt', 'beschadigd', 'niet_leverbaar', 'retour_aangemeld', 'retour_distributie']);
+        $this->get(route('shipments.index', ['handeling' => 'afgeleverd_buren']))->assertOk()->assertSee($pakket->tracking_code);
+        $page = $this->loginAs($depot)->get(route('scans.index', ['code' => $pakket->tracking_code]))->assertOk();
+        $this->assertStatusMenu($page, ['beschadigd', 'niet_leverbaar', 'retour_aangemeld', 'retour_distributie']);
+        $workflow->record($courier, $pakket->tracking_code, 'naar_verzamelpunt', 'handmatig', 'Testpunt', 'Fictief afhaalpunt');
+        $this->get(route('shipments.index', ['handeling' => 'afgeleverd']))->assertOk()->assertSee($pakket->tracking_code);
+        $page = $this->get(route('scans.index', ['code' => $pakket->tracking_code]))->assertOk();
+        $this->assertContains('afgeleverd', array_keys($workflow->available($depot, $pakket->refresh())));
+        $this->assertStatusMenu($page, array_keys($workflow->available($depot, $pakket)));
+        $this->loginAs($recipient)->get(route('shipments.show', $pakket))->assertOk()->assertSee('Je kunt dit pakket volgen')
+            ->assertDontSee('operation=afgeleverd', false);
     }
 
 

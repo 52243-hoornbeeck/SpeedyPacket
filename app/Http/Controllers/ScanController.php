@@ -70,8 +70,9 @@ class ScanController extends Controller
         $preferredOperation = is_string($requested) && array_key_exists($requested, ShipmentWorkflow::operationsFor($user)) ? $requested : null;
         $chosenOperation = $preferredOperation !== null && array_key_exists($preferredOperation, $operations)
             ? $preferredOperation : (count($operations) === 1 ? array_key_first($operations) : null);
+        $volgendeStappen = $shipment !== null ? $workflow->volgendeStappen($shipment) : [];
 
-        return view('shipments.scan', compact('operations', 'shipment', 'lookupError', 'inputCode', 'scanMethod', 'scanCode', 'preferredOperation', 'chosenOperation'));
+        return view('shipments.scan', compact('operations', 'shipment', 'lookupError', 'inputCode', 'scanMethod', 'scanCode', 'preferredOperation', 'chosenOperation', 'volgendeStappen'));
     }
 
     public function selectShipment(Request $request, TrackingCode $tracking, ShipmentWorkflow $workflow)

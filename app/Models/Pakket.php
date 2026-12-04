@@ -119,6 +119,27 @@ class Pakket extends Model
         return $this->belongsTo(User::class, 'courier_id');
     }
 
+    // Een open pakket kan alleen door een actieve, geverifieerde
+    // chauffeur uit het juiste rayon worden verwerkt.
+    public function heeftGeldigeChauffeur(): bool
+    {
+        $chauffeur = $this->courier;
+
+        return $chauffeur !== null && $chauffeur->hasRole('koerier')
+            && $chauffeur->hasVerifiedEmail()
+            && $chauffeur->courier_region_code === $this->recipient_region_code;
+    }
+
+    public function scopeMetGeldigeChauffeur(EloquentBuilder $query, bool $geldig = true): EloquentBuilder
+    {
+        $voorwaarden = fn (EloquentBuilder $courier) => $courier
+            ->where('account_role', 'koerier')->where('is_active', true)
+            ->whereNotNull('email_verified_at')
+            ->whereColumn('users.courier_region_code', 'shipments.recipient_region_code');
+
+        return $geldig ? $query->whereHas('courier', $voorwaarden) : $query->whereDoesntHave('courier', $voorwaarden);
+    }
+
     // Het bestemmingsrayon, inclusief de plek in het sorteercentrum.
     public function region(): BelongsTo
     {

@@ -21,6 +21,8 @@ class ShipmentController extends Controller
 {
     public function index(Request $request, ShipmentWorkflow $workflow)
     {
+        $user = $request->user();
+        $roleOperations = ShipmentWorkflow::operationsFor($user);
         $filters = $request->validate([
             'region' => ['nullable', 'string', 'exists:regions,code'],
             'code' => ['nullable', 'string', 'max:32'],
@@ -30,8 +32,9 @@ class ShipmentController extends Controller
             'bezorgoptie' => ['nullable', Rule::in(['brievenbus', 'handtekening', 'geen_handtekening', 'niet_opgegeven'])],
             'richting' => ['nullable', Rule::in(['verzonden', 'ontvangen'])],
             'actie' => ['nullable', 'boolean'],
+            'handeling' => ['nullable', 'string', Rule::in(array_keys($roleOperations))],
+            'toewijzing' => $user->hasRole('distributie') ? ['nullable', 'string', Rule::in(['ontbreekt', 'geldig'])] : ['prohibited'],
         ]);
-        $user = $request->user();
         $visible = Shipment::query()->visibleTo($user);
         $totalVisible = (clone $visible)->count();
         $statuses = $this->zichtbareStatussen($visible, $filters['status'] ?? null);
@@ -71,8 +74,17 @@ class ShipmentController extends Controller
                     ->orWhere(fn (Builder $recipient) => $recipient->whereNull('recipient_id')->where('recipient_email', $user->email)));
             }
         }
-        if ((bool) ($filters['actie'] ?? false)) {
-            $workflow->metBeschikbareHandelingen($query, $user);
+        if ($user->hasRole('distributie') && isset($filters['toewijzing'])) {
+            $query->metGeldigeChauffeur($filters['toewijzing'] === 'geldig');
+            if ($filters['toewijzing'] === 'ontbreekt') {
+                $query->whereHas('latestScan', fn (Builder $scan) => $scan->whereNotIn('status_code', [
+                    'afgeleverd', 'afgeleverd_buren', 'retour_distributie', 'retour_ontvangen',
+                ]));
+            }
+        }
+        $handeling = $filters['handeling'] ?? null;
+        if ($handeling !== null || (bool) ($filters['actie'] ?? false)) {
+            $workflow->metBeschikbareHandelingen($query, $user, $handeling);
         }
         $shipments = $query->orderByDesc('id')->paginate(20)->appends($filters);
         $regions = Region::query()->when($user->hasRole('koerier'), fn ($q) => $q->where('code', $user->courier_region_code))
@@ -82,6 +94,8 @@ class ShipmentController extends Controller
             'shipments' => $shipments, 'regions' => $regions, 'statuses' => $statuses,
             'filters' => $filters, 'totalVisible' => $totalVisible,
             'types' => ShipmentRegistration::PACKAGE_TYPES,
+            'roleOperations' => $roleOperations,
+            'handelingVoorwaarden' => $handeling !== null ? $workflow->voorwaardenVoor($user, $handeling) : [],
         ]);
     }
 
@@ -123,10 +137,11 @@ class ShipmentController extends Controller
         Gate::authorize('view', $shipment);
         $shipment->load(['latestScan.status', 'scans.status', 'scans.user', 'region', 'courier', 'billingExportItem', 'notificaties', 'sorteerlaan.distributiecentrum', 'sorteerlaan.provinciaalCentrum']);
         $operations = $workflow->available($request->user(), $shipment);
+        $volgendeStappen = $workflow->volgendeStappen($shipment);
         $couriers = Gate::allows('assign', $shipment) ? User::where('account_role', 'koerier')->where('courier_region_code', $shipment->recipient_region_code)->where('is_active', true)->whereNotNull('email_verified_at')->orderBy('name')->get(['id', 'name']) : collect();
         $qr = Gate::allows('scan', $shipment) ? $shipment->verzendlabel()->qrAfbeelding() : null;
 
-        return view('shipments.show', compact('shipment', 'operations', 'couriers', 'qr'));
+        return view('shipments.show', compact('shipment', 'operations', 'volgendeStappen', 'couriers', 'qr'));
     }
 
     public function lookup(Request $request, TrackingCode $tracking)
@@ -174,7 +189,7 @@ class ShipmentController extends Controller
             $locked->forceFill(['courier_id' => $courier->id])->save();
         }, 3);
 
-        return back()->with('status', 'Chauffeur toegewezen.');
+        return back()->with('status', 'Chauffeur toegewezen. De pakketstatus is niet gewijzigd.');
     }
 
     public function label(Shipment $shipment, TrackingCode $tracking)

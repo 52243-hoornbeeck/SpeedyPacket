@@ -1,7 +1,9 @@
 @extends('layouts.app')
 @section('title', 'Pakketten')
 @section('content')
-@php($user = auth()->user())
+@php
+    $user = auth()->user();
+@endphp
 <div class="page-heading">
     <div><span class="eyebrow">PAKKETBEHEER</span>
         <h1>{{ $user->hasRole('koerier') ? 'Mijn bezorgingen' : 'Pakketten' }}</h1>
@@ -65,6 +67,43 @@
                 </select>
             </label>
         @endif
+        @if($roleOperations)
+            @php
+                $normaleHandelingen = array_filter($roleOperations, fn ($code) => !\App\Enums\PakketStatus::from($code)->isAfwijking(), ARRAY_FILTER_USE_KEY);
+                $probleemHandelingen = array_filter($roleOperations, fn ($code) => \App\Enums\PakketStatus::from($code)->isAfwijking(), ARRAY_FILTER_USE_KEY);
+            @endphp
+            <label>Volgende handeling voor mijn rol
+                <select name="handeling">
+                    <option value="">Alle handelingen</option>
+                    @foreach(['Normale stappen' => $normaleHandelingen, 'Problemen en retour' => $probleemHandelingen] as $groep => $keuzes)
+                        @if($keuzes)
+                            <optgroup label="{{ $groep }}">
+                                @foreach($keuzes as $code => $label)
+                                    <option value="{{ $code }}" @selected(($filters['handeling'] ?? '') === $code)>{{ $label }}</option>
+                                @endforeach
+                            </optgroup>
+                        @endif
+                    @endforeach
+                </select>
+                <small>Hiermee vind je pakketten waarop je deze handeling nu echt kunt uitvoeren.</small>
+            </label>
+            @if($handelingVoorwaarden)
+                <div class="notice info">
+                    <strong>{{ $roleOperations[$filters['handeling']] }}</strong><br>
+                    De huidige pakketstatus moet zijn: {{ implode(' of ', $handelingVoorwaarden) }}.
+                    @if($user->hasRole('koerier')) Het pakket moet aan jou zijn toegewezen.@endif
+                </div>
+            @endif
+        @endif
+        @if($user->hasRole('distributie'))
+            <label>Chauffeurstoewijzing
+                <select name="toewijzing">
+                    <option value="">Alle pakketten</option>
+                    <option value="ontbreekt" @selected(($filters['toewijzing'] ?? '') === 'ontbreekt')>Open pakketten zonder geldige chauffeur</option>
+                    <option value="geldig" @selected(($filters['toewijzing'] ?? '') === 'geldig')>Geldige chauffeur toegewezen</option>
+                </select>
+            </label>
+        @endif
         <label class="checkbox-inline">
             <input type="checkbox" name="actie" value="1" @checked((bool) ($filters['actie'] ?? false))>
             <span>Toon alleen pakketten waarvoor ik nu een toegestane scanhandeling kan uitvoeren.</span>
@@ -78,7 +117,8 @@
 <section class="panel">
     <div class="panel-heading"><div><h2>Gevonden pakketten</h2>
         <p>{{ $shipments->total() }} van {{ $totalVisible }} voor jou zichtbare pakketten.</p></div>
-        @if((bool) ($filters['actie'] ?? false))<span class="badge teal">Handeling mogelijk</span>@endif
+        @if(isset($filters['handeling']))<span class="badge teal">{{ $roleOperations[$filters['handeling']] }}</span>
+        @elseif((bool) ($filters['actie'] ?? false))<span class="badge teal">Handeling mogelijk</span>@endif
     </div>
     @include('shipments.table', ['shipments' => $shipments])
     <x-pagination :paginator="$shipments" />

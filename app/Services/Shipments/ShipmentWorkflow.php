@@ -88,12 +88,17 @@ class ShipmentWorkflow
     // pakketten, bij het tonen van het scanmenu en bij de daadwerkelijke scan.
     private static function previousStatuses(User $user, string $operation): array
     {
+        return $user->is_active ? self::previousStatusesForRole($user->account_role, $operation) : [];
+    }
+
+    private static function previousStatusesForRole(string $role, string $operation): array
+    {
         $rule = self::rules()[$operation] ?? null;
-        if (! $rule || ! $user->is_active || ! in_array($user->account_role, $rule[1], true)) {
+        if (! $rule || ! in_array($role, $rule[1], true)) {
             return [];
         }
 
-        return $operation === 'afgeleverd' && $user->hasRole('distributie')
+        return $operation === 'afgeleverd' && $role === 'distributie'
             ? ['naar_verzamelpunt'] : $rule[0];
     }
 
@@ -102,14 +107,58 @@ class ShipmentWorkflow
         return in_array($operation, ['opgehaald', 'met_koerier', 'onderweg_ontvanger'], true);
     }
 
+    /** Leesbare voorwaarden bij het filter op een specifieke handeling. */
+    public function voorwaardenVoor(User $user, string $operation): array
+    {
+        return array_map(fn ($code) => PakketStatus::from($code)->label(), self::previousStatuses($user, $operation));
+    }
+
+    /**
+     * Toon wie de volgende processtap moet uitvoeren. Dit is informatie,
+     * geen extra toestemming; acties komen uitsluitend uit available().
+     */
+    public function volgendeStappen(Shipment $shipment): array
+    {
+        $current = $shipment->latestScan?->status_code;
+        $huidig = PakketStatus::tryFrom($current ?? '');
+        $rollen = ['klant' => 'Verzender', 'distributie' => 'Distributiemedewerker', 'koerier' => 'Toegewezen chauffeur'];
+        $stappen = [];
+        foreach (self::rules() as $code => [, $roles]) {
+            $status = PakketStatus::from($code);
+            // Normaal proces: laat geen hypothetische problemen zien.
+            // Na een geregistreerde afwijking worden de echte vervolgkeuzes getoond.
+            if ($status->isAfwijking() && ! ($huidig?->isAfwijking() ?? false)) {
+                continue;
+            }
+            if ($shipment->scans->contains('status_code', $code)) {
+                continue;
+            }
+            $uitvoerders = array_values(array_filter($roles, fn ($role) => in_array($current, self::previousStatusesForRole($role, $code), true)));
+            if ($uitvoerders === []) {
+                continue;
+            }
+            $stappen[] = [
+                'code' => $code,
+                'label' => $status->label(),
+                'rollen' => array_map(fn ($role) => $rollen[$role], $uitvoerders),
+                'chauffeur_ontbreekt' => self::needsCourier($code) && ! $shipment->heeftGeldigeChauffeur(),
+            ];
+        }
+
+        return $stappen;
+    }
+
     /**
      * Werkvoorraad voor deze rol. Filter in de database vóór paginering.
      * Dit filter geeft geen extra pakketrechten en verricht zelf geen scan.
      */
-    public function metBeschikbareHandelingen(Builder $query, User $user): Builder
+    public function metBeschikbareHandelingen(Builder $query, User $user, ?string $handeling = null): Builder
     {
         $query->visibleTo($user);
         $operations = self::operationsFor($user);
+        if ($handeling !== null) {
+            $operations = array_intersect_key($operations, [$handeling => true]);
+        }
         if (! $user->hasVerifiedEmail() || $operations === []) {
             return $query->whereRaw('1 = 0');
         }
@@ -125,9 +174,7 @@ class ShipmentWorkflow
                     $candidate->whereHas('latestScan', fn (Builder $scan) => $scan->whereIn('status_code', $previous))
                         ->whereDoesntHave('scans', fn (Builder $scan) => $scan->where('status_code', $operation));
                     if (self::needsCourier($operation)) {
-                        $candidate->whereHas('courier', fn (Builder $courier) => $courier
-                            ->where('account_role', 'koerier')->where('is_active', true)
-                            ->whereColumn('users.courier_region_code', 'shipments.recipient_region_code'));
+                        $candidate->metGeldigeChauffeur();
                     }
                 });
             }
@@ -141,8 +188,7 @@ class ShipmentWorkflow
         }
 
         if (self::needsCourier($operation)) {
-            return $shipment->courier !== null && $shipment->courier->hasRole('koerier')
-                && $shipment->courier->courier_region_code === $shipment->recipient_region_code;
+            return $shipment->heeftGeldigeChauffeur();
         }
 
         return true;
@@ -165,7 +211,14 @@ class ShipmentWorkflow
 
             $current = $shipment->latestScan()->first()?->status_code;
             if (! $this->canPerform($user, $shipment, $current, $operation)) {
-                throw ValidationException::withMessages(['operation' => 'Deze scan past niet bij de huidige status of toegewezen chauffeur.']);
+                $huidig = PakketStatus::tryFrom($current ?? '')?->label() ?? 'onbekend';
+                $voorwaarden = implode(' of ', $this->voorwaardenVoor($user, $operation));
+                $melding = 'Deze handeling kan pas bij: '.$voorwaarden.'. Huidige status: '.$huidig.'.';
+                if (in_array($current, self::previousStatuses($user, $operation), true)
+                    && self::needsCourier($operation) && ! $shipment->heeftGeldigeChauffeur()) {
+                    $melding = 'De distributiemedewerker moet eerst een actieve, geverifieerde chauffeur uit het juiste rayon toewijzen.';
+                }
+                throw ValidationException::withMessages(['operation' => $melding]);
             }
 
             if (PakketStatus::from($operation)->isAfwijking() && blank($details)) {
