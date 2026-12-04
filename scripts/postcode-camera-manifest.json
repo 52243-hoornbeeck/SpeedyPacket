@@ -1,0 +1,120 @@
+{
+  "version": 31,
+  "files": [
+    {
+      "path": "app/Http/Controllers/ShipmentController.php",
+      "before": "add83d32e05640b80bfed74c34af8339dc59fad6b47d813300e14413d68b5b43",
+      "after": "f1a97729d04f73aa5bf83e9e3ad87d9a83071501decfda94693c0fa245a63cac"
+    },
+    {
+      "path": "app/Services/Shipments/PostcodeServiceUnavailable.php",
+      "before": null,
+      "after": "7970c7bcc5d612579aecfcea66a3de4fbf70f358a1e3d6ff6ddb44b458457e79"
+    },
+    {
+      "path": "app/Services/Shipments/RegionResolution.php",
+      "before": null,
+      "after": "929efd5b2a2ef4933aee01e8c54c6fdaf24cb17ceb1076363dbc234990968dcb"
+    },
+    {
+      "path": "app/Services/Shipments/RegionResolver.php",
+      "before": "c8903b885910cdb205a385711e0293817a4fdbb682c1a8d2db3c65fde99d6d1d",
+      "after": "c1233047185f0a065db73b7619748c7ea695f4479f6fd1b0b79997f0e30a8eba"
+    },
+    {
+      "path": "app/Services/Shipments/ShipmentRegistration.php",
+      "before": "236280fef5fd2789a3e759c88b4cab665a727cfec487785b19bf2d6521ab6e4a",
+      "after": "bb57ede0efffa7e1ec86a2172a35519712c4cd00c6ad12a233b19b3f7db307fc"
+    },
+    {
+      "path": "database/migrations/2026_11_27_000001_expand_speedypackage_workflow.php",
+      "before": "175e09a8d32087d670a79c45c9b5b5fa217adb85295eb8c261c60529c63151ee",
+      "after": "175e09a8d32087d670a79c45c9b5b5fa217adb85295eb8c261c60529c63151ee"
+    },
+    {
+      "path": "database/migrations/2026_11_27_000002_add_region_resolution_to_shipments.php",
+      "before": null,
+      "after": "1d06e0c338cb46d7b98e1951b0e52b8334d7cafc44671a2e17b0886689dc31f1"
+    },
+    {
+      "path": "docs/acceptatietest/Herstel_Postcode_QR.md",
+      "before": null,
+      "after": "d3b9d7b8e8f48e4d3e16bc419762869ec4696b4bcbdd32fb213730fa97023465"
+    },
+    {
+      "path": "public/css/speedypackage.css",
+      "before": "c8e873af00500db889aafee9ef90696904ad40c5253d58eaca63788698958114",
+      "after": "d1d2a21320badfd9f6b77666419b9daf1fed05347806c8ce803700d02ad906e0"
+    },
+    {
+      "path": "public/js/qr-scanner.js",
+      "before": null,
+      "after": "70c60a09d853205fbdc15b813150ad284a6891283bb186e3a6fe4f7a8a0c6bb6"
+    },
+    {
+      "path": "public/js/speedypackage.js",
+      "before": "8c8cb5776f1d49948dd6555a85a5a9fcb8795eb20b73500173ca7f49f1186f0e",
+      "after": "9c439f35514715b429b836e49a1afd0be32b6df2fbc490aa0173183aab2114fc"
+    },
+    {
+      "path": "README.md",
+      "before": "83994603c48e36861abfe92a8f2ef1c80cf26c61ba26f587556d04647098ae9a",
+      "after": "0f817b1a7b4b0b3e20d85933dce605324688f50f747f43ee2195ddc875b7975a"
+    },
+    {
+      "path": "resources/certs/README.md",
+      "before": null,
+      "after": "ad6b80915525f45a8886d507b55f346bf8fe749bc5a1df930276405d61705088"
+    },
+    {
+      "path": "resources/views/depot/sorting.blade.php",
+      "before": "300ce48bc3e5fed05dc59cbb47306fee290949aab4be3511bc13aab5b17a78aa",
+      "after": "8b83d45cabed50343fea1086900ab510a21ee950bf9a0ea893dbaaed5aa1e4e8"
+    },
+    {
+      "path": "resources/views/layouts/app.blade.php",
+      "before": "d2e997d62505758287be924444adcd4c84d0050d79dc1bd10d05284a36e136a9",
+      "after": "ed5769b63e082b511892bd2152b0e547451c9fcb8111f44d63b78461c953f879"
+    },
+    {
+      "path": "resources/views/shipments/form.blade.php",
+      "before": "86cf42ef61668f019ff0461d960cccd663a73d5f87ad8109be61cbd1b82d4006",
+      "after": "a200cd436e48f7a10f788f1caafdbe71d0c5c6c78a0f38e10c4be49eb6bb6da8"
+    },
+    {
+      "path": "resources/views/shipments/scan.blade.php",
+      "before": "efd11954056f6b5f1b3347f233f98150eb63f4e739ac30eff8b422dd774512c9",
+      "after": "a43ecb7f32d8d0619f58acc080234eca99d6487fa69e9506c7e02af11e4ba95a"
+    },
+    {
+      "path": "resources/views/shipments/show.blade.php",
+      "before": "1abaf663894d92c5cbc196687135414de1adf2a7e5af4d6ebc0fb9164135eacd",
+      "after": "46fd978cd6a5eef8b0e6c965955c0890d2a242a417715ab45335ad8f1e7b633b"
+    },
+    {
+      "path": "resources/views/shipments/table.blade.php",
+      "before": "45b1afb58630c740aa318a7e3f0de7dc980fe9859100c17bfc0421eccd9fe102",
+      "after": "668adba1816c333894fdbff568d9e572c1c41547a4481445ae4801caf70d7d2b"
+    },
+    {
+      "path": "tests/Feature/StageThreeTest.php",
+      "before": "cdcd31286596fb9020814f3a857901af102398a059fd556706ec2b61db19f8d9",
+      "after": "058cd5242a004de2efd4baef5091c0f727d5e84e3d0bcf67428c28fe6464bd57"
+    },
+    {
+      "path": "tests/Js/qr-fixture.json",
+      "before": null,
+      "after": "201f5fe1b4902623990e96afbc243fc6af8bb91c034e14ff3dbb45a5cbf127a1"
+    },
+    {
+      "path": "tests/Js/qr-scanner.test.cjs",
+      "before": null,
+      "after": "dfd7618bb0a6b0ffa9ef86e5b2e97e9ec32cda2a17d4dfffa758745f0ce3d257"
+    },
+    {
+      "path": "tests/Support/StageTwoSchema.php",
+      "before": "6d78c637d4eb45f7f1f05b29e6f21c65a78e63384cb65936697a8f6726e9801c",
+      "after": "b2c6d82433c318baa1e1d3031a98f11ec91aeb1323ba1ca8a14ad94f78a81f2f"
+    }
+  ]
+}

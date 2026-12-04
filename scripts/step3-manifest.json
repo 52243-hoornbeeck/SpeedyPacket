@@ -1,0 +1,350 @@
+{
+  "version": 3,
+  "files": [
+    {
+      "path": ".env.example",
+      "before": "9a466d78a8ec2d3fafa4d366e928bdfda1659acb1a3ac4ad669ae113f95c1746",
+      "after": "dc9ef07c5b67be45a0307f02aa09d2f0cd4728d7e8bf69735020513bb07e5725"
+    },
+    {
+      "path": "app/Http/Controllers/Admin/UserController.php",
+      "before": null,
+      "after": "f5fe1b198903e3fbf2c794ef1376ecd314eaa823a20932812d85027e0d5e00fd"
+    },
+    {
+      "path": "app/Http/Controllers/Api/BillingController.php",
+      "before": null,
+      "after": "d131acec76fb6cc8153be075298a3b39d19b4b7d4f9130596a5586853914cd36"
+    },
+    {
+      "path": "app/Http/Controllers/DashboardController.php",
+      "before": null,
+      "after": "eb2108b8c642c618bc2e3b6dd28d13b5d1ba1bd7dcadf5faf7600966a8029594"
+    },
+    {
+      "path": "app/Http/Controllers/Depot/SortingController.php",
+      "before": null,
+      "after": "ff8b6cf197a35e0971a3f7717e8d3014becdce239b46fb47563c8a7906ae282c"
+    },
+    {
+      "path": "app/Http/Controllers/ScanController.php",
+      "before": null,
+      "after": "aa0413aa2906ccc68ea0cd3a121eec5d752601b9b626cc6245e2d1ef31623ebe"
+    },
+    {
+      "path": "app/Http/Controllers/ShipmentController.php",
+      "before": null,
+      "after": "add83d32e05640b80bfed74c34af8339dc59fad6b47d813300e14413d68b5b43"
+    },
+    {
+      "path": "app/Http/Middleware/AccountSession.php",
+      "before": null,
+      "after": "bac8cbb3d797904e57f3f0cd3f92ff7d04db11b7b28b9d8b024ad5509ff05eed"
+    },
+    {
+      "path": "app/Http/Middleware/RequireRole.php",
+      "before": null,
+      "after": "cdd8a1aa8ea321799063906c8d79bdcc14c4b432ee368729e7f21a355bc89173"
+    },
+    {
+      "path": "app/Http/Middleware/RequireTwoFactor.php",
+      "before": null,
+      "after": "42d73f0496e1a6c0443ebcc5bd43b199d972878f74d6bed839e4bab54995c93e"
+    },
+    {
+      "path": "app/Http/Responses/TwoFactorConfirmedResponse.php",
+      "before": null,
+      "after": "f25dcbcc138e60152bb0209e69085663f5e4e16784079bfb0f5f878480829747"
+    },
+    {
+      "path": "app/Http/Responses/TwoFactorLoginResponse.php",
+      "before": null,
+      "after": "d74ac5f5af06d6253a22e6e105c7dc9819d394fd6953de6ef7e5f77bc702c59f"
+    },
+    {
+      "path": "app/Mail/TrackingNotification.php",
+      "before": null,
+      "after": "f14d20c58fc7ef61a8572d66d9822a0e24d21e890f42666f39d420106e39339b"
+    },
+    {
+      "path": "app/Models/Shipment.php",
+      "before": "294406d38f550afbfb13132775a8e1f3973fd9a36a1aae540f829b23ec1e2ec1",
+      "after": "c0f7eb01b016bbad262a766e8628cf2567fb5bfe0c5fbc334d60cc2811692f4d"
+    },
+    {
+      "path": "app/Models/ShipmentScan.php",
+      "before": "b11b407bf562ce88a6443cff3c27e913a397e606453ded66a3ecc372a4818f58",
+      "after": "097745e61c540c4d5c8ca96f219736960b5a0509ed69e89fc61f7d7faf6bf55a"
+    },
+    {
+      "path": "app/Policies/ShipmentPolicy.php",
+      "before": null,
+      "after": "f4babdb3855bc6890657ebcc1a2ba59e318a212ff1839152f8946bd09ade3ccc"
+    },
+    {
+      "path": "app/Providers/AppServiceProvider.php",
+      "before": "5aa86dee9aeda53c43955edbaf084733904fbf8228375ce596c2020c520cadb1",
+      "after": "0bea727051179f033fcfce16dca525fac0f32613206b15aa0f9e60548745876a"
+    },
+    {
+      "path": "app/Providers/FortifyServiceProvider.php",
+      "before": "974b4d883e0432b291e8c481be378407e028c00d3076a504fdadc63c0452fec5",
+      "after": "182269f3ec85cb9fd774f112b77c10ef19307104e6e526ef476337007ad69233"
+    },
+    {
+      "path": "app/Services/Billing/BillingExportService.php",
+      "before": null,
+      "after": "8e2352789b5a562a2eeb4330aaf54d1ec6693c2a4fcfd58e33f2f92a6c080781"
+    },
+    {
+      "path": "app/Services/Billing/BillingPush.php",
+      "before": null,
+      "after": "2e5ea8272a0972373df7f3dd63bff3fba12a4c2522107a40ec69c389acb10279"
+    },
+    {
+      "path": "app/Services/Shipments/RegionResolver.php",
+      "before": null,
+      "after": "c8903b885910cdb205a385711e0293817a4fdbb682c1a8d2db3c65fde99d6d1d"
+    },
+    {
+      "path": "app/Services/Shipments/ShipmentRegistration.php",
+      "before": null,
+      "after": "236280fef5fd2789a3e759c88b4cab665a727cfec487785b19bf2d6521ab6e4a"
+    },
+    {
+      "path": "app/Services/Shipments/ShipmentWorkflow.php",
+      "before": null,
+      "after": "0edc5c201d553ef4a020c154ad9be485fec5b4c7982479ded4808f7e3452a13c"
+    },
+    {
+      "path": "app/Services/Shipments/TrackingCode.php",
+      "before": null,
+      "after": "f9b48ebaf5d6a0a42470e842be0871da40282cf77f6252891d26cb2da4c96a94"
+    },
+    {
+      "path": "app/Services/Shipments/TrackingMail.php",
+      "before": null,
+      "after": "2d18cfa6535b17de28daf66571f560b2a0bf3ac1614a54799c916c42c13abe9b"
+    },
+    {
+      "path": "bootstrap/app.php",
+      "before": "02a8654e74028c7768574f80f9118d0a0464c7603e7c6304e077b032c1a92065",
+      "after": "734ff8e6b406854e2da0e1d6ff862e597321beb3b901130992c03cd3c3af7286"
+    },
+    {
+      "path": "config/fortify.php",
+      "before": "99bba38b858e8b6c9be975cf0319d205ff9240af92c1664dc1c9bc98c30c2d5c",
+      "after": "f41760a629a929973bdcafcd7883e590d25f2c2d20eec9a1b86b14e93b2c6296"
+    },
+    {
+      "path": "config/speedy.php",
+      "before": null,
+      "after": "7f6583796f32ecd88e3f1c1bab67f0eed7291c327dfd17a5d8b8ad4f767a7471"
+    },
+    {
+      "path": "database/migrations/2026_11_27_000001_expand_speedypackage_workflow.php",
+      "before": null,
+      "after": "175e09a8d32087d670a79c45c9b5b5fa217adb85295eb8c261c60529c63151ee"
+    },
+    {
+      "path": "docs/acceptatietest/Stap3.md",
+      "before": null,
+      "after": "278dbf4ac22c0587437ec1ea1eb862fda63396d22c5d8f2ccfedbad127cb5e64"
+    },
+    {
+      "path": "lang/nl/auth.php",
+      "before": null,
+      "after": "362e2ac98480c04400f6051809f52910d65f7c56b74ce60ce3beda7d45aaac72"
+    },
+    {
+      "path": "lang/nl/passwords.php",
+      "before": null,
+      "after": "3c67adc8e583ab803f3797dc419b113d7ddc22a10e88ad63c61f8cc46c6c5284"
+    },
+    {
+      "path": "lang/nl/validation.php",
+      "before": null,
+      "after": "095435b070937e6cb4c1410a745f93f352f73e58e48dc7c6c769edbc51b8a9f9"
+    },
+    {
+      "path": "public/css/speedypackage.css",
+      "before": null,
+      "after": "c8e873af00500db889aafee9ef90696904ad40c5253d58eaca63788698958114"
+    },
+    {
+      "path": "public/js/speedypackage.js",
+      "before": null,
+      "after": "8c8cb5776f1d49948dd6555a85a5a9fcb8795eb20b73500173ca7f49f1186f0e"
+    },
+    {
+      "path": "README.md",
+      "before": "660a1d61fe0f98cfbf9a0126db619159b9c2f9e91e13cea1e6be6aa75db467b6",
+      "after": "83994603c48e36861abfe92a8f2ef1c80cf26c61ba26f587556d04647098ae9a"
+    },
+    {
+      "path": "resources/views/admin/users.blade.php",
+      "before": null,
+      "after": "210ec0b580e84f52bba84bc5ee65274d5ac173e57da4bb6a9d38751588b3f2a5"
+    },
+    {
+      "path": "resources/views/auth/confirm-password.blade.php",
+      "before": null,
+      "after": "150a538359f0d8654595133e27ea390f0414f1f4cc9e173bfdbb70a9a2aac300"
+    },
+    {
+      "path": "resources/views/auth/forgot-password.blade.php",
+      "before": null,
+      "after": "811fc4b8d6272054ac2c09cc4177f961442b8a48daab3fa006a4246ab032b149"
+    },
+    {
+      "path": "resources/views/auth/login.blade.php",
+      "before": null,
+      "after": "7dd96cd341063e2cc28b89c44ba77b095eda13ff8c1f69f4c03574cc52cbb969"
+    },
+    {
+      "path": "resources/views/auth/register.blade.php",
+      "before": null,
+      "after": "ea72f279676a3b2804a51c997d33d45a83dd1bf48d7fec6d38082650616ff606"
+    },
+    {
+      "path": "resources/views/auth/reset-password.blade.php",
+      "before": null,
+      "after": "026354bb0a1a47785198b71b77c410c580b579aa223c74238a8881fa5d3ceb28"
+    },
+    {
+      "path": "resources/views/auth/security.blade.php",
+      "before": null,
+      "after": "83dc90cdf3d28f33e436ee41b12d57078e93e27fbc235064d1daca5b9aa130e9"
+    },
+    {
+      "path": "resources/views/auth/two-factor-challenge.blade.php",
+      "before": null,
+      "after": "41646625df67d75fce858785b483c118c7e53b48522ce4806d44133a55dc1dac"
+    },
+    {
+      "path": "resources/views/auth/verify-email.blade.php",
+      "before": null,
+      "after": "c54b5162cf1346b7410fdb19c533041505da1d5f8a9eb79ed878e25311e4c196"
+    },
+    {
+      "path": "resources/views/components/brand.blade.php",
+      "before": null,
+      "after": "05b0cf295b3d913c644ff90826632ef6a1d53e978b4e52486e69a3e9191c0794"
+    },
+    {
+      "path": "resources/views/components/flash.blade.php",
+      "before": null,
+      "after": "b37f957aec25710e7be4c92a251202fe783e0d42795899bbc8d1dae03ee4d99c"
+    },
+    {
+      "path": "resources/views/components/pagination.blade.php",
+      "before": null,
+      "after": "713ec0a4d79c98525314a408adf476824d8a2f417adcc113db93b254687efcf4"
+    },
+    {
+      "path": "resources/views/components/status.blade.php",
+      "before": null,
+      "after": "e3c62b1177b52814ee72d2f395df553a5c9a4ac2ce7575af2a6d1cbe7dd393bc"
+    },
+    {
+      "path": "resources/views/dashboard.blade.php",
+      "before": null,
+      "after": "f8a3de4b17030fd3a70e9ce6749546a7bdfe86b07ed82eb0e22ec916ca238232"
+    },
+    {
+      "path": "resources/views/depot/sorting.blade.php",
+      "before": null,
+      "after": "300ce48bc3e5fed05dc59cbb47306fee290949aab4be3511bc13aab5b17a78aa"
+    },
+    {
+      "path": "resources/views/documents/label.blade.php",
+      "before": null,
+      "after": "fe23e2cc6451571258525116e22f071ac2982d3f5a8abdf08d588190544cb7f4"
+    },
+    {
+      "path": "resources/views/documents/return.blade.php",
+      "before": null,
+      "after": "4dad692d9b3317109371b690c6f9c51c0d86e81bee81050a1f5c3c2880e5063e"
+    },
+    {
+      "path": "resources/views/landing.blade.php",
+      "before": null,
+      "after": "34a6bb4ba4c96f113b655cf676f809c8424c171d63115c38991144737b4ec605"
+    },
+    {
+      "path": "resources/views/layouts/app.blade.php",
+      "before": null,
+      "after": "d2e997d62505758287be924444adcd4c84d0050d79dc1bd10d05284a36e136a9"
+    },
+    {
+      "path": "resources/views/layouts/guest.blade.php",
+      "before": null,
+      "after": "68864faaabdf5171fecd80bb03e128e988f0a58acd4648e464e8736086d738ac"
+    },
+    {
+      "path": "resources/views/mail/tracking.blade.php",
+      "before": null,
+      "after": "30a83968d85bb8614c3ab7e78f08c63519d95c4bdbf9d3771e67b88421c6a7ae"
+    },
+    {
+      "path": "resources/views/shipments/form.blade.php",
+      "before": null,
+      "after": "86cf42ef61668f019ff0461d960cccd663a73d5f87ad8109be61cbd1b82d4006"
+    },
+    {
+      "path": "resources/views/shipments/index.blade.php",
+      "before": null,
+      "after": "b961bc303362fc56a20298415bd6efe3e191a914979d59f52152bd732cb22a4c"
+    },
+    {
+      "path": "resources/views/shipments/lookup.blade.php",
+      "before": null,
+      "after": "558c9587f89ec4f6707a5fa9554d15994572e494080e241be1dacebe70e1079e"
+    },
+    {
+      "path": "resources/views/shipments/scan.blade.php",
+      "before": null,
+      "after": "efd11954056f6b5f1b3347f233f98150eb63f4e739ac30eff8b422dd774512c9"
+    },
+    {
+      "path": "resources/views/shipments/show.blade.php",
+      "before": null,
+      "after": "1abaf663894d92c5cbc196687135414de1adf2a7e5af4d6ebc0fb9164135eacd"
+    },
+    {
+      "path": "resources/views/shipments/table.blade.php",
+      "before": null,
+      "after": "45b1afb58630c740aa318a7e3f0de7dc980fe9859100c17bfc0421eccd9fe102"
+    },
+    {
+      "path": "routes/api.php",
+      "before": null,
+      "after": "421f05e256e7620e437a61cbeff92ddeefdf1e55402368ced5680896e05dab7f"
+    },
+    {
+      "path": "routes/console.php",
+      "before": "9adccc33e7dd400683e434774077c7fdb2f299c5712cedf16a43fdf56f2850fa",
+      "after": "2a1a179edb3a704b7f64bf4a35f9044c999b1579fff229dfa697c117956129de"
+    },
+    {
+      "path": "routes/web.php",
+      "before": "248c7eeeb43bb61ee4fb6603e52b44843c64f72a841d671bcd41871aab23f970",
+      "after": "9205f5ee161f009d94e5be34822abfdd6b4b998d0b27d9c9b01b249c667e0ad0"
+    },
+    {
+      "path": "scripts/verify-models.php",
+      "before": "7ecafb532176299290e1dac2034b27a245a87831753925fcf46f3a55c3b40990",
+      "after": "f3061d5636fea34bcb2d21c4e93f8dc6d05a7ba38637cba873509421a1c6213b"
+    },
+    {
+      "path": "tests/Feature/StageThreeTest.php",
+      "before": null,
+      "after": "cdcd31286596fb9020814f3a857901af102398a059fd556706ec2b61db19f8d9"
+    },
+    {
+      "path": "tests/Support/StageTwoSchema.php",
+      "before": null,
+      "after": "6d78c637d4eb45f7f1f05b29e6f21c65a78e63384cb65936697a8f6726e9801c"
+    }
+  ]
+}

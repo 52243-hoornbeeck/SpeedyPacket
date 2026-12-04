@@ -1,0 +1,25 @@
+/* Aanvulling op de bestaande SpeedyPackage-zomerstijl. */
+.delivery-proof[hidden], .delivery-proof [hidden] { display: none !important; }
+.delivery-proof { display: grid; gap: .75rem; background: #f1f7fc; border: 1px solid #cbdced; border-radius: 12px; padding: 1rem; }
+.delivery-proof h3 { margin: 0; font-size: 1rem; }
+.signature-canvas { display: block; width: 100%; max-width: 600px; height: auto; border: 1px dashed #829eb9; border-radius: 8px; background: #fff; touch-action: none; }
+.signature-canvas:focus-visible { outline: 3px solid #3459a4; outline-offset: 3px; }
+.package-flags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
+.delivery-summary { display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: .75rem; padding: .8rem; border: 1px solid #d0e0ec; border-radius: 10px; background: #f5f9fd; margin-top: 1rem; }
+.delivery-summary div { min-width: 0; overflow-wrap: anywhere; }
+.delivery-summary dt { color: #536e84; font-size: .82rem; }
+.delivery-summary dd { margin: .2rem 0 0; font-weight: 700; }
+.route-results { display: grid; gap: .8rem; }
+.route-closure { display: grid; gap: .4rem; border: 1px solid #d3e1ee; border-radius: 12px; padding: 1rem; background: #fff; overflow-wrap: anywhere; }
+.route-closure h3 { margin: 0; font-size: 1rem; }
+.route-closure p { margin: 0; }
+.route-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .86rem; color: #4c6578; }
+.route-road-list { display: flex; flex-wrap: wrap; gap: .4rem; }
+.route-stop { border-bottom: 1px solid #d9e4ee; padding: .65rem 0; }
+.route-stop:last-child { border-bottom: 0; }
+.route-stop p { margin: .25rem 0 0; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+    .delivery-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .delivery-proof, .route-closure { padding: .8rem; }
+    .route-filter .form-grid { grid-template-columns: 1fr; }
+}
